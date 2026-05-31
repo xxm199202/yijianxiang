@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>所坊营村匿名意见箱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#3b82f6',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                        neutral: '#64748b'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            }
+            .hover-lift {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .hover-lift:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .slide-in {
+                animation: slideIn 0.3s ease-out;
+            }
+            @keyframes slideIn {
+                from { transform: translateX(-100%); }
+                to { transform: translateX(0); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <!-- 导航栏 -->
+    <nav class="bg-primary text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa fa-envelope-o text-2xl mr-3"></i>
+                    <span class="font-bold text-xl">所坊营村匿名意见箱</span>
+                </div>
+                <div class="flex items-center">
+                    <button id="adminToggleBtn" class="px-4 py-2 rounded-md bg-secondary/20 hover:bg-secondary/30 transition-colors duration-200 flex items-center">
+                        <i class="fa fa-lock mr-2"></i>
+                        <span id="adminBtnText">管理员入口</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <!-- 用户提交意见页面 -->
+        <div id="userView" class="fade-in">
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
+                    <i class="fa fa-comments text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">您的声音，我们倾听</h1>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    欢迎您为所坊营村的发展提出宝贵意见和建议。所有提交内容将严格保密，完全匿名。
+                </p>
+            </div>
+
+            <div class="bg-white rounded-xl card-shadow p-6 md:p-8 mb-8">
+                <form id="feedbackForm" class="space-y-6">
+                    <div>
+                        <label for="feedbackTitle" class="block text-sm font-medium text-gray-700 mb-1">意见标题</label>
+                        <input type="text" id="feedbackTitle" name="title" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200"
+                            placeholder="请简要概括您的意见">
+                    </div>
+                    
+                    <div>
+                        <label for="feedbackCategory" class="block text-sm font-medium text-gray-700 mb-1">意见类别</label>
+                        <select id="feedbackCategory" name="category" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200">
+                            <option value="">请选择类别</option>
+                            <option value="基础设施">基础设施</option>
+                            <option value="环境卫生">环境卫生</option>
+                            <option value="村务管理">村务管理</option>
+                            <option value="民生服务">民生服务</option>
+                            <option value="经济发展">经济发展</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="feedbackContent" class="block text-sm font-medium text-gray-700 mb-1">
+                            意见内容 <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="feedbackContent" name="content" rows="6" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200"
+                            placeholder="请详细描述您的意见或建议..."></textarea>
+                        <p class="mt-1 text-sm text-gray-500">
+                            <i class="fa fa-info-circle mr-1"></i>
+                            请尽可能详细地描述问题，以便我们更好地了解和处理
+                        </p>
+                    </div>
+                    
+                    <div class="pt-2">
+                        <button type="submit" id="submitBtn"
+                            class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 flex items-center justify-center">
+                            <i class="fa fa-paper-plane mr-2"></i>
+                            提交意见
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fa fa-shield text-blue-500 text-xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-blue-800">完全匿名保证</h3>
+                        <div class="mt-1 text-sm text-blue-700">
+                            <p>本系统严格保护您的隐私，不收集任何可识别您身份的信息，不记录IP地址，不使用Cookie追踪。您的意见将以完全匿名的方式被接收和处理。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 管理员登录页面 -->
+        <div id="adminLoginView" class="hidden fade-in">
+            <div class="max-w-md mx-auto mt-16">
+                <div class="bg-white rounded-xl card-shadow p-8">
+                    <div class="text-center mb-6">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
+                            <i class="fa fa-lock text-3xl"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-900">管理员登录</h2>
+                        <p class="text-gray-600 mt-2">请输入管理员密码以查看留言</p>
+                    </div>
+                    
+                    <form id="loginForm" class="space-y-6">
+                        <div>
+                            <label for="adminPassword" class="block text-sm font-medium text-gray-700 mb-1">管理员密码</label>
+                            <input type="password" id="adminPassword" required
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200"
+                                placeholder="请输入密码">
+                        </div>
+                        
+                        <div id="loginError" class="hidden text-danger text-sm">
+                            <i class="fa fa-exclamation-circle mr-1"></i>
+                            密码错误，请重试
+                        </div>
+                        
+                        <button type="submit"
+                            class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200">
+                            登录
+                        </button>
+                    </form>
+                    
+                    <div class="mt-6 text-center">
+                        <button id="backToUserBtn" class="text-primary hover:text-primary/80 text-sm">
+                            <i class="fa fa-arrow-left mr-1"></i>
+                            返回意见提交页面
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 管理员后台页面 -->
+        <div id="adminView" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">意见管理后台</h2>
+                <button id="logoutBtn" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-md transition-colors duration-200">
+                    <i class="fa fa-sign-out mr-2"></i>
+                    退出登录
+                </button>
+            </div>
+            
+            <div class="bg-white rounded-xl card-shadow p-4 mb-6">
+                <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-700 mr-2">状态筛选:</span>
+                            <select id="statusFilter" class="px-3 py-1 border border-gray-300 rounded-md text-sm">
+                                <option value="all">全部</option>
+                                <option value="unreplied">未回复</option>
+                                <option value="replied">已回复</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="text-sm font-medium text-gray-700 mr-2">类别筛选:</span>
+                            <select id="categoryFilter" class="px-3 py-1 border border-gray-300 rounded-md text-sm">
+                                <option value="all">全部</option>
+                                <option value="基础设施">基础设施</option>
+                                <option value="环境卫生">环境卫生</option>
+                                <option value="村务管理">村务管理</option>
+                                <option value="民生服务">民生服务</option>
+                                <option value="经济发展">经济发展</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-600">
+                        共 <span id="totalCount" class="font-semibold">0</span> 条意见
+                    </div>
+                </div>
+            </div>
+            
+            <div id="feedbackList" class="space-y-4">
+                <!-- 意见列表将通过JS动态生成 -->
+                <div class="text-center py-16 text-gray-500">
+                    <i class="fa fa-inbox text-4xl mb-4"></i>
+                    <p>暂无意见提交</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 意见详情模态框 -->
+        <div id="feedbackModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-xl card-shadow w-full max-w-2xl max-h-[90vh] overflow-y-auto m-4">
+                <div class="p-6 border-b border-gray-200">
+                    <div class="flex justify-between items-start">
+                        <h3 id="modalTitle" class="text-xl font-bold text-gray-900"></h3>
+                        <button id="closeModalBtn" class="text-gray-400 hover:text-gray-500">
+                            <i class="fa fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <span id="modalCategory" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"></span>
+                        <span id="modalStatus" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"></span>
+                        <span id="modalDate" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800"></span>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <div class="mb-6">
+                        <h4 class="text-sm font-medium text-gray-700 mb-2">意见内容</h4>
+                        <div id="modalContent" class="bg-gray-50 p-4 rounded-lg text-gray-800 whitespace-pre-wrap"></div>
+                    </div>
+                    
+                    <div id="replySection">
+                        <h4 class="text-sm font-medium text-gray-700 mb-2">管理员回复</h4>
+                        <div id="existingReply" class="hidden mb-4">
+                            <div class="bg-green-50 border border-green-200 p-4 rounded-lg">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="text-sm font-medium text-green-800">回复内容</span>
+                                    <span id="replyDate" class="text-xs text-green-600"></span>
+                                </div>
+                                <p id="replyContent" class="text-green-800 whitespace-pre-wrap"></p>
+                            </div>
+                        </div>
+                        
+                        <form id="replyForm" class="space-y-4">
+                            <textarea id="replyText" rows="4"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200"
+                                placeholder="请输入回复内容..."></textarea>
+                            <div class="flex justify-end">
+                                <button type="submit" id="submitReplyBtn"
+                                    class="bg-success hover:bg-success/90 text-white font-medium py-2 px-6 rounded-lg transition-all duration-200">
+                                    <i class="fa fa-check mr-2"></i>
+                                    提交回复
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 提交成功提示 -->
+        <div id="successToast" class="fixed bottom-8 right-8 bg-success text-white px-6 py-4 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+            <div class="flex items-center">
+                <i class="fa fa-check-circle text-xl mr-3"></i>
+                <span>意见提交成功！感谢您的宝贵建议。</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-gray-400">© 2025 所坊营村村民委员会 版权所有</p>
+                <p class="text-gray-500 text-sm mt-2">您的每一条意见，都是我们前进的动力</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 应用状态
+        const appState = {
+            isAdminLoggedIn: false,
+            currentView: 'user', // user, adminLogin, admin
+            currentFeedbackId: null,
+            feedbacks: JSON.parse(localStorage.getItem('suofangying_feedbacks')) || [],
+            adminPassword: 'nicaicai123' // 默认密码，实际使用时请修改
+        };
+
+        // DOM 元素
+        const elements = {
+            userView: document.getElementById('userView'),
+            adminLoginView: document.getElementById('adminLoginView'),
+            adminView: document.getElementById('adminView'),
+            feedbackForm: document.getElementById('feedbackForm'),
+            loginForm: document.getElementById('loginForm'),
+            adminToggleBtn: document.getElementById('adminToggleBtn'),
+            adminBtnText: document.getElementById('adminBtnText'),
+            backToUserBtn: document.getElementById('backToUserBtn'),
+            logoutBtn: document.getElementById('logoutBtn'),
+            feedbackList: document.getElementById('feedbackList'),
+            totalCount: document.getElementById('totalCount'),
+            statusFilter: document.getElementById('statusFilter'),
+            categoryFilter: document.getElementById('categoryFilter'),
+            feedbackModal: document.getElementById('feedbackModal'),
+            closeModalBtn: document.getElementById('closeModalBtn'),
+            replyForm: document.getElementById('replyForm'),
+            successToast: document.getElementById('successToast'),
+            loginError: document.getElementById('loginError')
+        };
+
+        // 初始化应用
+        function initApp() {
+            renderFeedbackList();
+            setupEventListeners();
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 表单提交
+            elements.feedbackForm.addEventListener('submit', handleFeedbackSubmit);
+            elements.loginForm.addEventListener('submit', handleAdminLogin);
+            elements.replyForm.addEventListener('submit', handleReplySubmit);
+            
+            // 视图切换
+            elements.adminToggleBtn.addEventListener('click', toggleAdminView);
+            elements.backToUserBtn.addEventListener('click', () => switchView('user'));
+            elements.logoutBtn.addEventListener('click', handleLogout);
+            
+            // 筛选器
+            elements.statusFilter.addEventListener('change', renderFeedbackList);
+            elements.categoryFilter.addEventListener('change', renderFeedbackList);
+            
+            // 模态框
+            elements.closeModalBtn.addEventListener('click', closeModal);
+            elements.feedbackModal.addEventListener('click', (e) => {
+                if (e.target === elements.feedbackModal) closeModal();
+            });
+        }
+
+        // 切换管理员视图
+        function toggleAdminView() {
+            if (appState.isAdminLoggedIn) {
+                switchView('admin');
+            } else {
+                switchView('adminLogin');
+            }
+        }
+
+        // 切换视图
+        function switchView(view) {
+            // 隐藏所有视图
+            elements.userView.classList.add('hidden');
+            elements.adminLoginView.classList.add('hidden');
+            elements.adminView.classList.add('hidden');
+            
+            // 显示目标视图
+            switch(view) {
+                case 'user':
+                    elements.userView.classList.remove('hidden');
+                    elements.adminBtnText.textContent = '管理员入口';
+                    break;
+                case 'adminLogin':
+                    elements.adminLoginView.classList.remove('hidden');
+                    elements.adminBtnText.textContent = '返回首页';
+                    break;
+                case 'admin':
+                    elements.adminView.classList.remove('hidden');
+                    elements.adminBtnText.textContent = '返回首页';
+                    renderFeedbackList();
+                    break;
+            }
+            
+            appState.currentView = view;
+        }
+
+        // 处理意见提交
+        function handleFeedbackSubmit(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const feedback = {
+                id: Date.now().toString(),
+                title: formData.get('title'),
+                category: formData.get('category'),
+                content: formData.get('content'),
+                createdAt: new Date().toLocaleString('zh-CN'),
+                replied: false,
+                reply: '',
+                repliedAt: ''
+            };
+            
+            // 添加到数组并保存到localStorage
+            appState.feedbacks.unshift(feedback);
+            saveFeedbacks();
+            
+            // 重置表单
+            e.target.reset();
+            
+            // 显示成功提示
+            showSuccessToast();
+        }
+
+        // 处理管理员登录
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === appState.adminPassword) {
+                appState.isAdminLoggedIn = true;
+                elements.loginError.classList.add('hidden');
+                switchView('admin');
+            } else {
+                elements.loginError.classList.remove('hidden');
+            }
+        }
+
+        // 处理退出登录
+        function handleLogout() {
+            appState.isAdminLoggedIn = false;
+            switchView('user');
+        }
+
+        // 处理回复提交
+        function handleReplySubmit(e) {
+            e.preventDefault();
+            
+            const replyText = document.getElementById('replyText').value.trim();
+            if (!replyText) return;
+            
+            const feedbackId = appState.currentFeedbackId;
+            const feedbackIndex = appState.feedbacks.findIndex(f => f.id === feedbackId);
+            
+            if (feedbackIndex !== -1) {
+                appState.feedbacks[feedbackIndex].reply = replyText;
+                appState.feedbacks[feedbackIndex].replied = true;
+                appState.feedbacks[feedbackIndex].repliedAt = new Date().toLocaleString('zh-CN');
+                
+                saveFeedbacks();
+                renderFeedbackList();
+                closeModal();
+                
+                // 显示成功提示
+                showSuccessToast('回复提交成功！');
+            }
+        }
+
+        // 渲染意见列表
+        function renderFeedbackList() {
+            const statusFilter = elements.statusFilter.value;
+            const categoryFilter = elements.categoryFilter.value;
+            
+            // 筛选意见
+            let filteredFeedbacks = appState.feedbacks;
+            
+            if (statusFilter === 'unreplied') {
+                filteredFeedbacks = filteredFeedbacks.filter(f => !f.replied);
+            } else if (statusFilter === 'replied') {
+                filteredFeedbacks = filteredFeedbacks.filter(f => f.replied);
+            }
+            
+            if (categoryFilter !== 'all') {
+                filteredFeedbacks = filteredFeedbacks.filter(f => f.category === categoryFilter);
+            }
+            
+            // 更新总数
+            elements.totalCount.textContent = filteredFeedbacks.length;
+            
+            // 清空列表
+            elements.feedbackList.innerHTML = '';
+            
+            // 如果没有数据
+            if (filteredFeedbacks.length === 0) {
+                elements.feedbackList.innerHTML = `
+                    <div class="text-center py-16 text-gray-500">
+                        <i class="fa fa-inbox text-4xl mb-4"></i>
+                        <p>暂无符合条件的意见</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 渲染列表项
+            filteredFeedbacks.forEach(feedback => {
+                const statusClass = feedback.replied 
+                    ? 'bg-green-100 text-green-800' 
+                    : 'bg-yellow-100 text-yellow-800';
+                const statusText = feedback.replied ? '已回复' : '未回复';
+                
+                const feedbackItem = document.createElement('div');
+                feedbackItem.className = 'bg-white rounded-xl card-shadow p-6 hover-lift cursor-pointer transition-all duration-300';
+                feedbackItem.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="text-lg font-semibold text-gray-900">${escapeHtml(feedback.title)}</h3>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusClass}">
+                            ${statusText}
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            ${feedback.category}
+                        </span>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                            ${feedback.createdAt}
+                        </span>
+                    </div>
+                    <p class="text-gray-600 line-clamp-2">${escapeHtml(feedback.content.substring(0, 150))}${feedback.content.length > 150 ? '...' : ''}</p>
+                `;
+                
+                feedbackItem.addEventListener('click', () => openFeedbackModal(feedback.id));
+                elements.feedbackList.appendChild(feedbackItem);
+            });
+        }
+
+        // 打开意见详情模态框
+        function openFeedbackModal(feedbackId) {
+            const feedback = appState.feedbacks.find(f => f.id === feedbackId);
+            if (!feedback) return;
+            
+            appState.currentFeedbackId = feedbackId;
+            
+            // 填充模态框内容
+            document.getElementById('modalTitle').textContent = feedback.title;
+            document.getElementById('modalCategory').textContent = feedback.category;
+            document.getElementById('modalDate').textContent = feedback.createdAt;
+            document.getElementById('modalContent').textContent = feedback.content;
+            
+            // 状态标签
+            const statusElement = document.getElementById('modalStatus');
+            if (feedback.replied) {
+                statusElement.textContent = '已回复';
+                statusElement.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800';
+            } else {
+                statusElement.textContent = '未回复';
+                statusElement.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800';
+            }
+            
+            // 现有回复
+            const existingReply = document.getElementById('existingReply');
+            const replyContent = document.getElementById('replyContent');
+            const replyDate = document.getElementById('replyDate');
+            const replyText = document.getElementById('replyText');
+            
+            if (feedback.replied && feedback.reply) {
+                replyContent.textContent = feedback.reply;
+                replyDate.textContent = feedback.repliedAt;
+                existingReply.classList.remove('hidden');
+                replyText.value = feedback.reply;
+            } else {
+                existingReply.classList.add('hidden');
+                replyText.value = '';
+            }
+            
+            // 显示模态框
+            elements.feedbackModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            elements.feedbackModal.classList.add('hidden');
+            document.body.style.overflow = '';
+            appState.currentFeedbackId = null;
+        }
+
+        // 保存意见到localStorage
+        function saveFeedbacks() {
+            localStorage.setItem('suofangying_feedbacks', JSON.stringify(appState.feedbacks));
+        }
+
+        // 显示成功提示
+        function showSuccessToast(message = '操作成功！') {
+            const toast = elements.successToast;
+            toast.querySelector('span').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // HTML转义函数，防止XSS攻击
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
